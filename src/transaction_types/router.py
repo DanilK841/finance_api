@@ -1,7 +1,7 @@
 from http.client import HTTPException
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -24,8 +24,8 @@ async def create_tr_types(trtypes: TransactionTypesCreate, session: Session = De
     return db_trtypes
 
 @router.put("/{update_id}", response_model=TransactionTypesResponse)
-def update_tr_types(update_id: int, trtypes: TransactionTypesUpdate, session: Session = Depends(get_db)):
-    db_trtypes = session.query(TransactionTypes).filter(TransactionTypes.id == update_id).first()
+async def update_tr_types(update_id: int, trtypes: TransactionTypesUpdate, session: Session = Depends(get_db)):
+    db_trtypes = await session.get(TransactionTypes, update_id)
     name = trtypes.name if trtypes.name else db_trtypes.name
     description = trtypes.description if trtypes.description else db_trtypes.description
 
@@ -33,28 +33,28 @@ def update_tr_types(update_id: int, trtypes: TransactionTypesUpdate, session: Se
         name=name,
         description=description
     )
-    session.execute(updt_stmt)
-    session.commit()
-    session.refresh(db_trtypes)
+    await session.execute(updt_stmt)
+    await session.commit()
+    await session.refresh(db_trtypes)
     return db_trtypes
 
 @router.get("/", response_model=List[TransactionTypesResponse])
-def get_all_types(session: Session = Depends(get_db)):
-    db_trtypes = session.query(TransactionTypes).all()
-    return db_trtypes
+async def get_all_types(session: Session = Depends(get_db)):
+    db_trtypes = await session.execute(select(TransactionTypes))
+    return db_trtypes.all()
 
 @router.get("/{id}", response_model=TransactionTypesResponse)
-def get_all_types(id: int, session: Session = Depends(get_db)):
-    db_trtypes = session.query(TransactionTypes).filter(TransactionTypes.id == id).first()
+async def get_one_types(id: int, session: Session = Depends(get_db)):
+    db_trtypes = await session.get(TransactionTypes, id)
     return db_trtypes
 
 @router.delete("/{trans_t_id}")
-def delete_trans(trans_t_id: int, session: Session = Depends(get_db)):
-    db_trans = session.query(Transactions).filter(Transactions.type_id == trans_t_id)
+async def delete_trans(trans_t_id: int, session: Session = Depends(get_db)):
+    db_trans = await session.get(Transactions, trans_t_id)
     if db_trans:
         HTTPException(status_code=404, detail="Exist transactions with this transaction_types")
 
-    db_trans_type = session.query(TransactionTypes).filter(TransactionTypes.id == trans_t_id).first()
-    session.delete(db_trans_type)
-    session.commit()
+    db_trans_type = await session.get(TransactionTypes, trans_t_id)
+    await session.delete(db_trans_type)
+    await session.commit()
     return {"msg": f"Delete transaction type with name {db_trans_type.name} succes"}

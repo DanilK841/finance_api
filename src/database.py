@@ -5,6 +5,8 @@ from sqlalchemy.orm import DeclarativeBase
 from passlib.context import CryptContext
 
 from dotenv import load_dotenv
+from asyncpg import Connection
+from uuid import uuid4
 
 load_dotenv()
 
@@ -14,20 +16,28 @@ POSTGRES_DB = os.getenv("POSTGRES_DB_URL")
 
 class Base(DeclarativeBase): pass
 
-sqlite_file_name = f"{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_DB}"
+postgres_file_name = f"{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_DB}"
 # DATABASE_URL = os.getenv(
 #     "DATABASE_URL",
 #     "postgresql+asyncpg:///{sqlite_file_name}"
 #     )
 
-DATABASE_URL = f"postgresql+asyncpg://{sqlite_file_name}"
+DATABASE_URL = f"postgresql+asyncpg://{postgres_file_name}"
+
+class FixedConnection(Connection):
+    def _get_unique_id(self, prefix: str) -> str:
+        return f'__asyncpg_{prefix}_{uuid4()}__'
+
 
 engine = create_async_engine(
     DATABASE_URL,
     echo=False,
     future=True,
-    pool_size=20,
-    max_overflow=0
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+        "connection_class": FixedConnection,
+    }
 )
 
 # Фабрика сессий
@@ -51,7 +61,7 @@ async def get_db():
             await session.close()
 
 # Настройка хеширования
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)

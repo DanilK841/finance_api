@@ -16,6 +16,7 @@ class UserCreate(BaseModel):
     password: str
     email: str
 class UserUpdate(BaseModel):
-    name: Optional[str] = None
-    password: Optional[str] = None
-    email: Optional[str] = None
+    new_name: Optional[str] = None
+    old_password: Optional[str] = None
+    new_password: Optional[str] = None
+    new_email: Optional[str] = None

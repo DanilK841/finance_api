@@ -12,6 +12,7 @@ async def init_redis():
 @asynccontextmanager
 async def get_redis():
     client = await init_redis()
+
     try:
         yield client
     finally:

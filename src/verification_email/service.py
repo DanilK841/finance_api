@@ -14,14 +14,15 @@ class EmailService:
         self.username = os.getenv("SMTP_USERNAME")
         self.password = os.getenv("SMTP_PASSWORD")
 
-    async def send_email(self, to_email: str, subject: str, body: str):
+    def send_email(self, to_email: str, subject: str, body: str):
         msg = MIMEMultipart()
         msg['From'] = self.username
         msg['To'] = to_email
         msg['Subject'] = subject
 
         msg.attach(MIMEText(body, 'html'))
-
+        if '@' not in to_email :
+            raise Exception
         try:
             server = smtplib.SMTP(self.smtp_server, self.smtp_port)
             server.starttls()

@@ -20,4 +20,7 @@ class Transactions(Base):
     user = relationship('Users', back_populates='transactions')
     transaction_types = relationship('TransactionTypes', back_populates='transactions')
 
+    def __repr__(self):
+        return (str(self.id) + ' - ' + str(self.amount))
+
 

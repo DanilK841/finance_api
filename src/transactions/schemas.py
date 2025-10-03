@@ -18,8 +18,8 @@ class TransactionResponse(TransactionBase):
     id: int
     user_id: int
     type_id: int
-    user: UserResponse
-    transaction_types: TransactionTypesResponse
+    # user: UserResponse
+    # transaction_types: TransactionTypesResponse
 
     model_config = ConfigDict(from_attributes=True)
 
