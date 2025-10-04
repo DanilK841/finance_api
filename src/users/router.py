@@ -43,6 +43,6 @@ async def get_all_user(session: AsyncSession = Depends(get_db)):
 
 
 
-@router.delete("/")
-async def delete_user(current_user: Annotated[Users,Depends(get_current_active_user)], session: AsyncSession = Depends(get_db)):
-    return UserService.delete(current_user, session)
+# @router.delete("/")
+# async def delete_user(current_user: Annotated[Users,Depends(get_current_active_user)], session: AsyncSession = Depends(get_db)):
+#     return UserService.delete(current_user, session)
